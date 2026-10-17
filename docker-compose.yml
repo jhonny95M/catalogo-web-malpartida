@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:17
+    container_name: catalogo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: catalogo
+      POSTGRES_PASSWORD: catalogo
+      POSTGRES_DB: catalogo
+      TZ: America/Lima
+    ports:
+      - "5432:5432"
+    volumes:
+      # Datos persistentes: sobreviven a reinicios y a `docker compose down`.
+      # Solo se borran con `docker compose down -v`.
+      - catalogo-data:/var/lib/postgresql/data
+      # Se ejecuta solo la primera vez (cuando el volumen está vacío).
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalogo -d catalogo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  catalogo-data:
+    name: catalogo-data
