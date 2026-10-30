@@ -8,7 +8,7 @@ export const routes: Routes = [
   { path: 'carrito', title: 'Cotizador y carrito — Inv. Malpartida', loadComponent: () => import('./pages/quote/quote-page') },
   { path: 'pos', title: 'POS · Ventas mostrador — Inv. Malpartida', loadComponent: () => import('./pages/pos/pos-page') },
   { path: 'ruta', title: 'Ruta — Inv. Malpartida', loadComponent: pending },
-  { path: 'inventario', title: 'Inventario — Inv. Malpartida', loadComponent: pending },
+  { path: 'inventario', title: 'Inventario y stock — Inv. Malpartida', loadComponent: () => import('./pages/inventory/inventory-page') },
   { path: 'dashboard', title: 'Dashboard de ventas — Inv. Malpartida', loadComponent: pending },
   { path: '**', redirectTo: '' },
 ]
