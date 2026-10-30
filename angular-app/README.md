@@ -57,3 +57,28 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Database (Angular SSR + Express API)
+
+The Express server in `src/server.ts` exposes a REST API under `/api` (replacing the Next.js server actions) backed by the Postgres service in `../docker-compose.yml`.
+
+1. Start Postgres: `docker compose up -d db` (from the repository root).
+2. Provide `DATABASE_URL`, either as an environment variable or in an `angular-app/.env` file (git-ignored), for example:
+   `DATABASE_URL=postgres://catalogo:catalogo@localhost:5432/catalogo`
+3. Run `pnpm start` (dev) or `pnpm build && pnpm serve:ssr:angular-app`.
+
+Only `localhost` is an allowed SSR host (`angular.json` → `security.allowedHosts`). Add production hostnames there or via `NG_ALLOWED_HOSTS`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/products` | Catalog with variants |
+| GET | `/api/dashboard?range=week\|month\|custom&from&to` | Dashboard data and resolved range |
+| GET | `/api/routes/active` | Active delivery route or `null` |
+| POST | `/api/sales` | Register a sale (POS / cart) |
+| POST | `/api/products` | Create product |
+| PUT | `/api/products/:id` | Update product |
+| POST | `/api/stock-entries` | Add stock entry |
+| POST | `/api/routes` | Dispatch a route |
+| POST | `/api/routes/close` | Close a route |
+
+Validation failures answer `400 { ok: false, error }`; success answers `200 { ok: true, ... }`.

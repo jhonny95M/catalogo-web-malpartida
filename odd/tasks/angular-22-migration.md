@@ -14,7 +14,7 @@ Delivery strategy: ask-on-risk. Test runner: Angular CLI default (`ng test`), ve
 ## Tasks
 
 - [x] T1 (S1, S2, S4) Scaffold Angular 22 SSR app in `angular-app/` with Tailwind 4; register Angular MCP. Route: inline. Evidence: `pnpm build` OK, `pnpm test` 2/2 passed. Commit: see Log L6.
-- [ ] T2 (S3) Port DB layer (Drizzle schema, pool) and REST API in Express server: products, dashboard, inventory, sales, routes. Route: inline.
+- [x] T2 (S3) Port DB layer (Drizzle schema, pool) and REST API in Express server: products, dashboard, inventory, sales, routes. Route: inline. Evidence: HTTP probes vs real DB (see L7), `pnpm test` 2/2.
 - [ ] T3 (S5) Shell: layout, nav, theme toggle, cart service (signals), shared UI (button, modal, stepper, page header). Route: inline.
 - [ ] T4 (S5) Catalog page + cart page + quote/WhatsApp. Route: inline.
 - [ ] T5 (S5) POS page + sale ticket (jsPDF). Route: inline.
@@ -30,3 +30,4 @@ Delivery strategy: ask-on-risk. Test runner: Angular CLI default (`ng test`), ve
 - L4 (2026-10-30): `npx @angular/cli@22.2.5` refuses: "The Angular CLI requires a minimum Node.js version of v22.22.3 or v24.15.0 or v26.0.0." Installed Node is v24.13.1 (no nvm/fnm/volta). T1 blocked pending user decision on Node upgrade.
 - L5 (2026-10-30, user): Node → "Actualizar con winget (Recommended)". winget LTS channel installed Node v26.13.0 (not 24.x); Angular 22 accepts ≥26.0.0.
 - L6 (2026-10-30): T1 scaffolded with `ng new angular-app --ssr --style tailwind --routing --zoneless --package-manager pnpm --ai-config claude-code --test-runner vitest`. Default server route is `RenderMode.Prerender` for `**`; T2 must switch DB-backed routes to `RenderMode.Server`. Next: T2.
+- L7 (2026-10-30): T2 done. Server actions copied verbatim via sed into `src/server/actions` (only imports changed, `revalidatePath` removed); loaders into `src/server/data`; pure domain (`products`, `cart`, `date-range`) into `src/domain`. Probes on built server: GET products (11), dashboard, routes/active OK; rejected POSTs return 400 with the original Spanish messages; malformed JSON now `400 Solicitud no válida.` (was HTML stack trace); unknown `/api/*` 404; SSR `/` 200 on localhost, 400 for `Host: evil.com`. Exception to RED-first: no isolated DB for automated integration tests; validation logic is unchanged copied code. `.env*` writes are denied by a user rule, so `DATABASE_URL` is documented in README instead of `.env.example`. Next: T3 (needs Angular CLI MCP active: restart Claude Code session).
