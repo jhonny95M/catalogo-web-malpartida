@@ -1,12 +1,15 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core'
+import { RouterOutlet } from '@angular/router'
+import { AppNav } from './layout/app-nav'
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  imports: [RouterOutlet, AppNav],
+  template: `
+    <app-nav />
+    <div class="min-h-dvh pb-16 lg:pb-0 lg:pl-24 print:p-0">
+      <router-outlet />
+    </div>
+  `,
 })
-export class App {
-  protected readonly title = signal('angular-app');
-}
+export class App {}
