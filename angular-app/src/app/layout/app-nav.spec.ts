@@ -17,6 +17,7 @@ describe('AppNav', () => {
     for (const nav of navs) {
       const labels = [...nav.querySelectorAll('a')].map((a) => a.textContent?.trim())
       expect(labels).toEqual(['Catálogo', 'Cotizador', 'POS', 'Ruta', 'Inventario', 'Dashboard'])
+      for (const icon of nav.querySelectorAll('a svg')) expect(icon.children.length).toBeGreaterThan(0)
     }
   })
 

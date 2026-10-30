@@ -1,33 +1,24 @@
 import { Component, inject } from '@angular/core'
 import { RouterLink, RouterLinkActive } from '@angular/router'
-import {
-  LucideBoxes,
-  LucideDynamicIcon,
-  LucideLayoutDashboard,
-  LucideScanBarcode,
-  LucideShoppingCart,
-  LucideStore,
-  LucideTruck,
-  type LucideIconData,
-} from '@lucide/angular'
 import { CartService } from '../core/cart.service'
 import { BrandMark } from './brand-logo'
+import { NavIcon, type NavIconName } from './nav-icon'
 
 type NavGroup = 'Cliente' | 'Admin'
-type NavLink = { href: string; label: string; icon: LucideIconData; group: NavGroup }
+type NavLink = { href: string; label: string; icon: NavIconName; group: NavGroup }
 
 const LINKS: NavLink[] = [
-  { href: '/', label: 'Catálogo', icon: LucideStore.icon, group: 'Cliente' },
-  { href: '/carrito', label: 'Cotizador', icon: LucideShoppingCart.icon, group: 'Cliente' },
-  { href: '/pos', label: 'POS', icon: LucideScanBarcode.icon, group: 'Admin' },
-  { href: '/ruta', label: 'Ruta', icon: LucideTruck.icon, group: 'Admin' },
-  { href: '/inventario', label: 'Inventario', icon: LucideBoxes.icon, group: 'Admin' },
-  { href: '/dashboard', label: 'Dashboard', icon: LucideLayoutDashboard.icon, group: 'Admin' },
+  { href: '/', label: 'Catálogo', icon: 'store', group: 'Cliente' },
+  { href: '/carrito', label: 'Cotizador', icon: 'shopping-cart', group: 'Cliente' },
+  { href: '/pos', label: 'POS', icon: 'scan-barcode', group: 'Admin' },
+  { href: '/ruta', label: 'Ruta', icon: 'truck', group: 'Admin' },
+  { href: '/inventario', label: 'Inventario', icon: 'boxes', group: 'Admin' },
+  { href: '/dashboard', label: 'Dashboard', icon: 'layout-dashboard', group: 'Admin' },
 ]
 
 @Component({
   selector: 'app-nav',
-  imports: [RouterLink, RouterLinkActive, LucideDynamicIcon, BrandMark],
+  imports: [RouterLink, RouterLinkActive, NavIcon, BrandMark],
   templateUrl: './app-nav.html',
 })
 export class AppNav {

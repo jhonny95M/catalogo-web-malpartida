@@ -1,0 +1,131 @@
+@if (activeRoute(); as route) {
+  <div class="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+    <span class="grid size-16 place-items-center rounded-full bg-accent/15 text-accent">
+      <svg lucideTruck class="size-8" aria-hidden="true"></svg>
+    </span>
+    <div>
+      <h2 class="text-xl font-bold text-foreground">{{ route.name }} está en la calle</h2>
+      <p class="mt-1 text-pretty text-muted-foreground">Cierra la ruta activa en la noche antes de preparar una nueva salida.</p>
+    </div>
+    <button
+      type="button"
+      (click)="goToClosing.emit()"
+      class="flex h-14 items-center gap-2 rounded-2xl bg-primary px-6 text-base font-bold text-primary-foreground active:scale-[0.98]"
+    >
+      Ir al cierre nocturno
+      <svg lucideArrowRight class="size-5" aria-hidden="true"></svg>
+    </button>
+  </div>
+} @else {
+  <div class="flex flex-1 flex-col pb-44 lg:pb-28">
+    <div class="flex flex-col gap-3 px-4 pt-4">
+      <label class="relative block">
+        <span class="sr-only">Buscar producto</span>
+        <svg
+          lucideSearch
+          class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        ></svg>
+        <input
+          type="search"
+          [value]="query()"
+          (input)="query.set(value($event))"
+          placeholder="Buscar producto, color o marca"
+          class="h-14 w-full rounded-2xl border border-input bg-card pl-12 pr-12 text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
+        />
+        @if (query()) {
+          <button
+            type="button"
+            (click)="query.set('')"
+            class="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-xl text-muted-foreground"
+            aria-label="Limpiar búsqueda"
+          >
+            <svg lucideX class="size-5" aria-hidden="true"></svg>
+          </button>
+        }
+      </label>
+
+      <div>
+        <h2 class="mb-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">Plantillas de ruta</h2>
+        <div class="grid grid-cols-2 gap-2">
+          @for (t of templates; track t.name) {
+            <button
+              type="button"
+              (click)="applyTemplate(t)"
+              class="flex h-16 flex-col items-start justify-center rounded-2xl border border-border bg-card px-4 text-left active:scale-[0.98]"
+            >
+              <span class="flex items-center gap-1.5 text-base font-bold text-foreground">
+                <svg lucidePackagePlus class="size-4 text-primary" aria-hidden="true"></svg>
+                {{ t.name }}
+              </span>
+              <span class="text-xs text-muted-foreground">+{{ t.perVariant }} de cada variante</span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <ul class="mt-4 flex flex-col divide-y divide-border border-y border-border bg-card">
+      @for (r of visible(); track r.variantId) {
+        @let qty = qtyOf(r.variantId);
+        <li class="flex items-center gap-3 px-4 py-3" [class]="qty > 0 ? 'bg-primary/5' : ''">
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-base font-semibold text-foreground">{{ r.productName }}</p>
+            <p class="truncate text-sm text-muted-foreground">{{ r.variantLabel }} · {{ formatPrice(r.price) }}</p>
+            <p class="text-xs font-medium" [class]="r.stock === 0 ? 'text-destructive' : 'text-muted-foreground'">
+              Almacén: {{ r.stock - qty }} u.
+            </p>
+          </div>
+          <app-big-stepper
+            [value]="qty"
+            [max]="r.stock"
+            [label]="r.productName + ' ' + r.variantLabel"
+            (valueChange)="setQty(r.variantId, $event)"
+          />
+        </li>
+      } @empty {
+        <li class="px-4 py-10 text-center text-muted-foreground">No hay productos para “{{ query() }}”.</li>
+      }
+    </ul>
+
+    <div
+      class="fixed inset-x-0 bottom-16 z-30 border-t border-border bg-background/95 px-4 pb-3 pt-3 backdrop-blur lg:bottom-0 lg:pl-28"
+    >
+      <div class="mx-auto flex max-w-2xl flex-col gap-2">
+        @if (error(); as message) {
+          <p role="alert" class="rounded-xl bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{{ message }}</p>
+        }
+        @if (selected().length > 0) {
+          <input
+            [value]="routeName()"
+            (input)="routeName.set(value($event))"
+            placeholder="Nombre de la ruta (opcional, ej: Ruta Belén)"
+            aria-label="Nombre de la ruta"
+            maxlength="60"
+            class="h-12 w-full rounded-xl border border-input bg-card px-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
+          />
+        }
+        <button
+          type="button"
+          (click)="confirm()"
+          [disabled]="selected().length === 0 || pending()"
+          class="flex h-16 w-full items-center justify-between gap-3 rounded-2xl bg-primary px-5 text-primary-foreground active:scale-[0.99] disabled:opacity-50"
+        >
+          <span class="flex items-center gap-2 text-lg font-bold">
+            @if (pending()) {
+              <svg lucideLoaderCircle class="size-5 animate-spin" aria-hidden="true"></svg>
+            } @else {
+              <svg lucideTruck class="size-5" aria-hidden="true"></svg>
+            }
+            Confirmar Salida a Ruta
+          </span>
+          <span class="text-right text-sm font-semibold leading-tight tabular-nums">
+            {{ totalUnits() }} u.
+            <br />
+            <span class="font-normal opacity-80">{{ formatPrice(totalValue()) }}</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+}
