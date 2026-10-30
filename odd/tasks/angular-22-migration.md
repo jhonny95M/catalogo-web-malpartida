@@ -1,0 +1,32 @@
+# Angular 22 migration
+
+Objective: build an Angular 22 version of the Next 16 catalog app in `angular-app/`, side by side with Next. Branch: `feat/angular-22-migration`.
+Delivery strategy: ask-on-risk. Test runner: Angular CLI default (`ng test`), verified per task.
+
+## Specs
+
+- S1: "Se quiere tener una version y/o conversión de este proyecto a Angular 22" — Angular version is `@angular/cli` 22.x (latest stable 22.2.5, verified 2026-10-30).
+- S2: "todo ayudate con esta documentacion mcp que te ayudara "https://angular.dev/ai/mcp" para la correcta implementación" — register the Angular CLI MCP server (`npx -y @angular/cli mcp`) for the project and follow its best practices (`get_best_practices`, `search_documentation`).
+- S3: Backend = "Angular SSR + Express (Recommended)" — REST endpoints in the Angular SSR Express server replace the Next server actions (`app/actions/inventory.ts`, `routes.ts`, `sales.ts`) and server data loaders (`lib/catalog-data.ts`, `lib/dashboard-data.ts`, `lib/route-data.ts`), reusing the Drizzle schema against the same Postgres (docker-compose).
+- S4: Placement = "Carpeta nueva al lado (Recommended)" — new `angular-app/` folder; the Next project stays untouched.
+- S5: Feature parity with the Next pages: catalog (`/`), `/carrito`, `/dashboard`, `/inventario`, `/pos`, `/ruta`, quote, plus layout (nav, theme toggle, cart state). Assumption: same Tailwind 4 visual design and Spanish UI copy as today.
+
+## Tasks
+
+- [x] T1 (S1, S2, S4) Scaffold Angular 22 SSR app in `angular-app/` with Tailwind 4; register Angular MCP. Route: inline. Evidence: `pnpm build` OK, `pnpm test` 2/2 passed. Commit: see Log L6.
+- [ ] T2 (S3) Port DB layer (Drizzle schema, pool) and REST API in Express server: products, dashboard, inventory, sales, routes. Route: inline.
+- [ ] T3 (S5) Shell: layout, nav, theme toggle, cart service (signals), shared UI (button, modal, stepper, page header). Route: inline.
+- [ ] T4 (S5) Catalog page + cart page + quote/WhatsApp. Route: inline.
+- [ ] T5 (S5) POS page + sale ticket (jsPDF). Route: inline.
+- [ ] T6 (S5) Inventory page + product form and stock entry modals. Route: inline.
+- [ ] T7 (S5) Route page (dispatch, closing, flex price). Route: inline.
+- [ ] T8 (S5) Dashboard (KPIs, chart, top products, low stock, date range). Route: inline.
+
+## Log
+
+- L1 (2026-10-30, user): "Se quiere tener una version y/o conversión de este proyecto a Angular 22, pero todo ayudate con esta documentacion mcp que te ayudara "https://angular.dev/ai/mcp" para la correcta implementación. Si tienes pregunta hazlo. Sugiero usar "gentle-ai""
+- L2 (2026-10-30, user): backend → "Angular SSR + Express (Recommended)".
+- L3 (2026-10-30, user): placement → "Carpeta nueva al lado (Recommended)".
+- L4 (2026-10-30): `npx @angular/cli@22.2.5` refuses: "The Angular CLI requires a minimum Node.js version of v22.22.3 or v24.15.0 or v26.0.0." Installed Node is v24.13.1 (no nvm/fnm/volta). T1 blocked pending user decision on Node upgrade.
+- L5 (2026-10-30, user): Node → "Actualizar con winget (Recommended)". winget LTS channel installed Node v26.13.0 (not 24.x); Angular 22 accepts ≥26.0.0.
+- L6 (2026-10-30): T1 scaffolded with `ng new angular-app --ssr --style tailwind --routing --zoneless --package-manager pnpm --ai-config claude-code --test-runner vitest`. Default server route is `RenderMode.Prerender` for `**`; T2 must switch DB-backed routes to `RenderMode.Server`. Next: T2.
