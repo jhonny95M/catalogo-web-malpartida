@@ -4,8 +4,8 @@ import { Routes } from '@angular/router'
 const pending = () => import('./pages/pending-page').then((m) => m.PendingPage)
 
 export const routes: Routes = [
-  { path: '', title: 'Inversiones Malpartida — Mercería, Librería y Licores en San Martín de Pangoa', loadComponent: pending },
-  { path: 'carrito', title: 'Cotizador — Inv. Malpartida', loadComponent: pending },
+  { path: '', title: 'Inversiones Malpartida — Mercería, Librería y Licores en San Martín de Pangoa', loadComponent: () => import('./pages/catalog/catalog-page') },
+  { path: 'carrito', title: 'Cotizador y carrito — Inv. Malpartida', loadComponent: () => import('./pages/quote/quote-page') },
   { path: 'pos', title: 'POS — Inv. Malpartida', loadComponent: pending },
   { path: 'ruta', title: 'Ruta — Inv. Malpartida', loadComponent: pending },
   { path: 'inventario', title: 'Inventario — Inv. Malpartida', loadComponent: pending },

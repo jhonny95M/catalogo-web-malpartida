@@ -1,0 +1,118 @@
+<article class="contents">
+  <div class="relative aspect-square border-b border-border bg-card">
+    <img
+      [ngSrc]="product().image || '/placeholder.svg'"
+      [alt]="product().name"
+      fill
+      sizes="(min-width: 1280px) 22vw, (min-width: 640px) 33vw, 50vw"
+      class="object-cover"
+      [class]="isOut() ? 'opacity-50 grayscale' : ''"
+    />
+    <app-stock-badge [status]="status()" class="absolute left-2 top-2" />
+  </div>
+
+  <div class="flex flex-1 flex-col gap-2 p-3 sm:p-4">
+    <div>
+      <p class="text-[11px] uppercase tracking-wide text-muted-foreground">{{ product().brand }}</p>
+      <h3 class="line-clamp-2 text-pretty text-sm font-bold leading-snug text-card-foreground sm:text-[15px]">
+        {{ product().name }}
+      </h3>
+    </div>
+
+    <div>
+      <label [for]="selectId()" class="mb-1 block text-[11px] text-muted-foreground">{{ product().variantType }}</label>
+      <div class="relative flex items-center">
+        @if (selected().swatch; as swatch) {
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute left-2.5 size-3.5 rounded-full border border-black/15"
+            [style.background-color]="swatch"
+          ></span>
+        }
+        <select
+          [id]="selectId()"
+          (change)="select($event)"
+          class="h-9 w-full cursor-pointer appearance-none truncate rounded-md border border-border bg-card pr-8 text-sm text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+          [class]="selected().swatch ? 'pl-8' : 'pl-2.5'"
+        >
+          @for (variant of product().variants; track variant.id) {
+            <option [value]="variant.id" [selected]="variant.id === selected().id">
+              {{ variant.label }}{{ variant.stock <= 0 ? ' (agotado)' : '' }}
+            </option>
+          }
+        </select>
+        <svg lucideChevronDown class="pointer-events-none absolute right-2 size-4 text-muted-foreground" aria-hidden="true"></svg>
+      </div>
+    </div>
+
+    <div class="mt-1">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <p class="text-lg font-bold" [class]="listPrice() ? 'text-sale' : 'text-foreground'">{{ formatPrice(selected().price) }}</p>
+        @if (product().discount) {
+          <span class="rounded-sm bg-sale px-1 py-px text-[11px] font-bold text-white">-{{ product().discount }}%</span>
+        }
+      </div>
+      @if (listPrice(); as list) {
+        <p class="text-xs text-muted-foreground line-through">{{ formatPrice(list) }}</p>
+      }
+    </div>
+
+    @if (product().delivery; as delivery) {
+      <p class="inline-flex w-fit items-center gap-1 rounded-sm bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
+        @if (delivery === 'Delivery hoy') {
+          <svg lucideTruck class="size-3.5" aria-hidden="true"></svg>
+        } @else {
+          <svg lucideStore class="size-3.5" aria-hidden="true"></svg>
+        }
+        {{ delivery }}
+      </p>
+    }
+
+    <div class="flex items-center gap-1">
+      <div class="flex" role="img" [attr.aria-label]="'Calificación ' + product().rating + ' de 5'">
+        @for (n of stars; track n) {
+          <svg
+            lucideStar
+            aria-hidden="true"
+            [class]="n <= rounded() ? 'size-3.5 fill-warning text-warning' : 'size-3.5 fill-muted text-muted'"
+          ></svg>
+        }
+      </div>
+      <span class="text-[11px] text-muted-foreground">({{ product().reviews }})</span>
+    </div>
+
+    <div class="mt-auto pt-2">
+      @if (quantity() > 0) {
+        <div class="flex h-10 items-center justify-between rounded-full bg-primary text-primary-foreground">
+          <button
+            type="button"
+            (click)="change(-1)"
+            class="grid size-10 place-items-center rounded-full"
+            [attr.aria-label]="'Quitar una unidad de ' + product().name"
+          >
+            <svg lucideMinus class="size-4" aria-hidden="true"></svg>
+          </button>
+          <span class="text-sm font-bold" aria-live="polite">{{ quantity() }} en pedido</span>
+          <button
+            type="button"
+            (click)="change(1)"
+            [disabled]="quantity() >= max()"
+            class="grid size-10 place-items-center rounded-full disabled:opacity-40"
+            [attr.aria-label]="'Agregar una unidad de ' + product().name"
+          >
+            <svg lucidePlus class="size-4" aria-hidden="true"></svg>
+          </button>
+        </div>
+      } @else {
+        <button
+          type="button"
+          (click)="change(1)"
+          [disabled]="isOut() || max() < 1"
+          class="h-10 w-full rounded-full bg-foreground text-sm font-bold text-background transition hover:bg-primary disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+        >
+          {{ isOut() ? 'Sin stock' : 'Agregar al pedido' }}
+        </button>
+      }
+    </div>
+  </div>
+</article>

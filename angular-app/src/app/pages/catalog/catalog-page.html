@@ -1,0 +1,87 @@
+<app-catalog-header [query]="query()" (queryChange)="query.set($event)" [cartCount]="totals().count" />
+
+<main class="mx-auto max-w-7xl px-4 pb-36 pt-4 lg:pb-32">
+  <app-promo-banner />
+
+  <div class="mt-4 rounded-xl bg-card px-4 py-4">
+    <app-category-tiles [category]="category()" (categoryChange)="category.set($event)" />
+  </div>
+
+  <div class="mt-4 flex gap-4">
+    <app-filter-sidebar
+      [category]="category()"
+      (categoryChange)="category.set($event)"
+      [onlyInStock]="onlyInStock()"
+      (onlyInStockChange)="onlyInStock.set($event)"
+      [onlyDeals]="onlyDeals()"
+      (onlyDealsChange)="onlyDeals.set($event)"
+      [total]="filtered().length"
+    />
+
+    <div class="min-w-0 flex-1">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-4 py-3">
+        <label class="flex flex-col text-xs text-muted-foreground">
+          Ordenar por:
+          <select
+            (change)="setSort($event)"
+            class="mt-0.5 cursor-pointer bg-transparent pr-2 text-sm font-semibold text-foreground outline-none"
+          >
+            <option value="recomendados" [selected]="sort() === 'recomendados'">Recomendados</option>
+            <option value="menor" [selected]="sort() === 'menor'">Precio: menor a mayor</option>
+            <option value="mayor" [selected]="sort() === 'mayor'">Precio: mayor a menor</option>
+          </select>
+        </label>
+
+        <div class="flex gap-2 lg:hidden">
+          <button
+            type="button"
+            (click)="onlyInStock.set(!onlyInStock())"
+            [attr.aria-pressed]="onlyInStock()"
+            class="rounded-full border px-3 py-1 text-xs font-medium"
+            [class]="onlyInStock() ? 'border-primary bg-primary/10 text-primary' : 'border-border text-foreground'"
+          >
+            Con stock
+          </button>
+          <button
+            type="button"
+            (click)="onlyDeals.set(!onlyDeals())"
+            [attr.aria-pressed]="onlyDeals()"
+            class="rounded-full border px-3 py-1 text-xs font-medium"
+            [class]="onlyDeals() ? 'border-primary bg-primary/10 text-primary' : 'border-border text-foreground'"
+          >
+            Ofertas
+          </button>
+        </div>
+
+        <p class="w-full text-xs text-muted-foreground sm:w-auto lg:hidden" aria-live="polite">
+          {{ filtered().length }} {{ filtered().length === 1 ? 'resultado' : 'resultados' }}
+        </p>
+      </div>
+
+      @if (loadError()) {
+        <div role="alert" class="rounded-xl bg-card py-16 text-center text-sm text-destructive">
+          No se pudo cargar el catálogo. Recarga la página para intentarlo de nuevo.
+        </div>
+      } @else if (filtered().length > 0) {
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+          @for (product of filtered(); track product.id) {
+            <app-product-card
+              [product]="product"
+              [quantityOf]="quantityOf"
+              [maxOf]="maxOf"
+              (quantityChange)="changeQuantity($event)"
+            />
+          }
+        </div>
+      } @else {
+        <div class="flex flex-col items-center gap-2 rounded-xl bg-card py-16 text-center">
+          <svg lucidePackageSearch class="size-10 text-muted-foreground" aria-hidden="true"></svg>
+          <p class="font-semibold text-foreground">No encontramos productos</p>
+          <p class="text-sm text-muted-foreground">Prueba con otra palabra o categoría.</p>
+        </div>
+      }
+    </div>
+  </div>
+</main>
+
+<app-whatsapp-order-bar [lines]="resolved()" [count]="totals().count" [total]="totals().total" />
