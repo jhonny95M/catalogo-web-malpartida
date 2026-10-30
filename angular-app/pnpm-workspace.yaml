@@ -1,0 +1,9 @@
+# Explicit decision for dependency build scripts (pnpm fails a frozen install on undecided ones).
+# None is needed: esbuild, lmdb, msgpackr-extract and @parcel/watcher ship prebuilt binaries,
+# and core-js only prints a banner.
+allowBuilds:
+  '@parcel/watcher': false
+  core-js: false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
