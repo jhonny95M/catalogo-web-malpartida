@@ -1,0 +1,276 @@
+<div class="flex min-h-dvh flex-col lg:h-dvh lg:min-h-0">
+  <header class="border-b border-border bg-card print:hidden">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 lg:px-6">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-accent">Vista administrador</p>
+        <h1 class="text-xl font-extrabold tracking-tight text-foreground lg:text-2xl">POS · Ventas mostrador</h1>
+      </div>
+      <p class="text-sm text-muted-foreground">{{ today }}</p>
+    </div>
+  </header>
+
+  <div class="grid min-h-0 flex-1 lg:grid-cols-[1fr_420px] print:hidden">
+    <section aria-label="Buscar productos" class="flex min-h-0 flex-col gap-3 p-4 lg:p-5">
+      <div class="relative">
+        <svg
+          lucideSearch
+          class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        ></svg>
+        <label for="pos-search" class="sr-only">Buscar por código, nombre o marca</label>
+        <input
+          id="pos-search"
+          type="search"
+          autofocus
+          [value]="query()"
+          (input)="query.set(value($event))"
+          placeholder="Buscar por código, nombre o marca…"
+          class="h-11 w-full rounded-xl border border-border bg-card pl-9 pr-9 text-sm text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 [&::-webkit-search-cancel-button]:hidden"
+        />
+        @if (query()) {
+          <button
+            type="button"
+            (click)="query.set('')"
+            class="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted"
+            aria-label="Limpiar búsqueda"
+          >
+            <svg lucideX class="size-4" aria-hidden="true"></svg>
+          </button>
+        }
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap gap-1" role="group" aria-label="Categoría">
+          @for (c of categories; track c) {
+            <button
+              type="button"
+              (click)="category.set(c)"
+              [attr.aria-pressed]="category() === c"
+              class="rounded-full border px-3 py-1 text-xs font-medium transition"
+              [class]="
+                category() === c
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-card text-foreground hover:border-primary/40'
+              "
+            >
+              {{ c }}
+            </button>
+          }
+        </div>
+        <div class="ml-auto flex gap-2">
+          <label class="sr-only" for="pos-brand">Marca</label>
+          <select
+            id="pos-brand"
+            (change)="brand.set(value($event))"
+            class="h-9 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+          >
+            <option value="Todas" [selected]="brand() === 'Todas'">Marca: todas</option>
+            @for (b of brands(); track b) {
+              <option [value]="b" [selected]="brand() === b">{{ b }}</option>
+            }
+          </select>
+          <label class="sr-only" for="pos-color">Color</label>
+          <select
+            id="pos-color"
+            (change)="color.set(value($event))"
+            class="h-9 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+          >
+            <option value="Todos" [selected]="color() === 'Todos'">Color: todos</option>
+            @for (c of colors(); track c) {
+              <option [value]="c" [selected]="color() === c">{{ c }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-y-auto">
+        @if (results().length === 0) {
+          <div class="flex flex-col items-center gap-2 rounded-xl bg-card py-16 text-center">
+            <svg lucidePackageSearch class="size-10 text-muted-foreground" aria-hidden="true"></svg>
+            <p class="font-semibold text-foreground">Sin resultados</p>
+          </div>
+        } @else {
+          <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+            @for (result of results(); track result.variant.id) {
+              @let inCart = inSaleOf(result.variant.id);
+              @let remaining = result.variant.stock - inCart;
+              <li>
+                <button
+                  data-testid="pos-tile"
+                  type="button"
+                  (click)="add(result.variant.id)"
+                  [disabled]="remaining <= 0"
+                  class="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition hover:border-primary hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-55"
+                >
+                  <div class="relative aspect-[4/3] w-full">
+                    <img
+                      [ngSrc]="result.product.image || '/placeholder.svg'"
+                      alt=""
+                      fill
+                      sizes="(min-width: 1280px) 15vw, (min-width: 640px) 25vw, 50vw"
+                      class="object-cover"
+                    />
+                    <app-stock-badge [status]="getStockStatus(result.variant.stock)" class="absolute left-1.5 top-1.5" />
+                    @if (inCart > 0) {
+                      <span
+                        class="absolute right-1.5 top-1.5 grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-xs font-bold text-accent-foreground"
+                      >
+                        {{ inCart }}
+                      </span>
+                    }
+                  </div>
+                  <div class="flex flex-1 flex-col gap-0.5 p-2.5">
+                    <p class="font-mono text-[10px] text-muted-foreground">{{ result.product.code }}</p>
+                    <p class="line-clamp-2 text-[13px] font-bold leading-snug text-foreground">{{ result.product.name }}</p>
+                    <p class="flex items-center gap-1 text-xs text-muted-foreground">
+                      @if (result.variant.swatch; as swatch) {
+                        <span class="size-2.5 rounded-full border border-black/15" [style.background-color]="swatch" aria-hidden="true"></span>
+                      }
+                      {{ result.variant.label }} · {{ remaining > 0 ? remaining : 0 }} u.
+                    </p>
+                    <p class="mt-auto pt-1 text-sm font-extrabold tabular-nums text-foreground">
+                      {{ formatPrice(result.variant.price) }}
+                    </p>
+                  </div>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </section>
+
+    <section
+      aria-labelledby="active-sale"
+      class="flex min-h-0 flex-col border-t border-border bg-card lg:border-l lg:border-t-0"
+    >
+      <div class="flex items-center justify-between border-b border-border px-4 py-3">
+        <h2 id="active-sale" class="font-bold text-foreground">Venta activa</h2>
+        @if (resolved().length > 0) {
+          <button type="button" (click)="lines.set([])" class="text-xs font-medium text-muted-foreground hover:text-destructive">
+            Limpiar
+          </button>
+        }
+      </div>
+
+      <ul class="min-h-40 flex-1 divide-y divide-border overflow-y-auto">
+        @for (line of resolved(); track line.key) {
+          <li class="flex flex-col gap-2 px-4 py-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="truncate text-sm font-bold text-foreground">{{ line.product.name }}</p>
+                <p class="text-xs text-muted-foreground">{{ line.variant.label }} · {{ formatPrice(line.unitPrice) }} c/u</p>
+              </div>
+              <button
+                type="button"
+                (click)="setQuantity(line, 0)"
+                class="grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
+                [attr.aria-label]="'Quitar ' + line.product.name"
+              >
+                <svg lucideTrash2 class="size-3.5" aria-hidden="true"></svg>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="sr-only" [for]="'unit-' + line.key">Presentación</label>
+              <select
+                [id]="'unit-' + line.key"
+                (change)="changeUnit(line, $event)"
+                class="h-8 rounded-lg border border-border bg-card px-2.5 text-xs text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+              >
+                @for (unit of availableUnits(line.product); track unit) {
+                  <option [value]="unit" [selected]="unit === line.unit">{{ unitOptionLabel(line, unit) }}</option>
+                }
+              </select>
+              <app-quantity-stepper
+                size="sm"
+                [value]="line.quantity"
+                [max]="maxFor(line)"
+                [label]="line.product.name"
+                (quantityChange)="setQuantity(line, $event)"
+              />
+              <p class="w-20 text-right text-sm font-bold tabular-nums text-foreground">{{ formatPrice(line.subtotal) }}</p>
+            </div>
+          </li>
+        } @empty {
+          <li class="px-4 py-10 text-center text-sm text-muted-foreground">Toca un producto para agregarlo a la venta.</li>
+        }
+      </ul>
+
+      <div class="flex flex-col gap-3 border-t border-border bg-secondary p-4">
+        <fieldset>
+          <legend class="mb-1.5 text-xs font-semibold text-muted-foreground">Medio de pago</legend>
+          <div class="grid grid-cols-2 gap-2">
+            @for (option of payments; track option.value) {
+              <label
+                class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 text-sm font-bold transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/30"
+                [class]="payment() === option.value ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-foreground'"
+              >
+                <input
+                  type="radio"
+                  name="payment"
+                  [value]="option.value"
+                  [checked]="payment() === option.value"
+                  (change)="payment.set(option.value)"
+                  class="sr-only"
+                />
+                <svg [lucideIcon]="option.icon" class="size-4" aria-hidden="true"></svg>
+                {{ option.value }}
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="grid grid-cols-[1fr_130px] gap-2">
+          <legend class="mb-1.5 text-xs font-semibold text-muted-foreground">Boleta simple (opcional)</legend>
+          <label class="sr-only" for="cust-name">Nombre del cliente</label>
+          <input
+            id="cust-name"
+            [value]="customerName()"
+            (input)="customerName.set(value($event))"
+            maxlength="80"
+            placeholder="Nombre del cliente"
+            class="h-10 rounded-lg border border-border bg-card px-3 text-sm outline-none focus-visible:border-primary"
+          />
+          <label class="sr-only" for="cust-doc">DNI o RUC</label>
+          <input
+            id="cust-doc"
+            [value]="customerDoc()"
+            (input)="setDoc($event)"
+            inputmode="numeric"
+            placeholder="DNI / RUC"
+            [attr.aria-invalid]="!docValid()"
+            class="h-10 rounded-lg border bg-card px-3 text-sm tabular-nums outline-none focus-visible:border-primary"
+            [class]="docValid() ? 'border-border' : 'border-destructive'"
+          />
+        </fieldset>
+
+        <div class="flex items-baseline justify-between">
+          <span class="text-sm font-semibold text-muted-foreground">Total a cobrar</span>
+          <span data-testid="pos-total" class="text-3xl font-extrabold tabular-nums text-foreground">{{ formatPrice(total()) }}</span>
+        </div>
+
+        @if (error(); as message) {
+          <p role="alert" class="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{{ message }}</p>
+        }
+
+        <button
+          type="button"
+          (click)="submit()"
+          [disabled]="pending() || resolved().length === 0 || !docValid()"
+          class="flex h-14 items-center justify-center gap-2 rounded-xl bg-primary text-base font-extrabold text-primary-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          @if (pending()) {
+            <svg lucideLoaderCircle class="size-5 animate-spin" aria-hidden="true"></svg>
+          } @else {
+            <svg lucidePrinter class="size-5" aria-hidden="true"></svg>
+          }
+          Registrar Venta / Imprimir Ticket
+        </button>
+      </div>
+    </section>
+  </div>
+
+  @if (ticket(); as current) {
+    <app-sale-ticket-dialog [ticket]="current" (closed)="ticket.set(null)" />
+  }
+</div>
