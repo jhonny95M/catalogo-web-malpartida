@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Catalogo.Web/Catalogo.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Catalogo.Web.Tests/Catalogo.Web.Tests.csproj" />
+  </Folder>
 </Solution>

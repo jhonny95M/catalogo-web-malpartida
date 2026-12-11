@@ -15,7 +15,9 @@ public static class ApiEndpoints
         var api = app.MapGroup("/api");
 
         api.MapGet("/products", async (NpgsqlDataSource db, CancellationToken ct) => Results.Json(await Catalog.Products(db, ct)));
-        api.MapGet("/routes/active", async (NpgsqlDataSource db, CancellationToken ct) => Results.Json(await Catalog.ActiveRoute(db, ct)));
+        // Without an active route the body is the JSON literal null; Results.Json(null) would send an empty body.
+        api.MapGet("/routes/active", async (NpgsqlDataSource db, CancellationToken ct) =>
+            await Catalog.ActiveRoute(db, ct) is { } route ? Results.Json(route) : Results.Text("null", "application/json"));
         api.MapGet("/dashboard", async (HttpRequest request, Dashboard dashboard, ILoggerFactory loggers, CancellationToken ct) =>
         {
             try

@@ -75,6 +75,10 @@ public static class ActionSupport
 
     public static double RoundMoney(double value) => Math.Round(value * 100, MidpointRounding.AwayFromZero) / 100;
 
-    /// <summary><c>value.toFixed(2)</c> stored as a <c>numeric</c>.</summary>
-    public static decimal FixedMoney(double value) => Math.Round((decimal)value, 2, MidpointRounding.ToEven);
+    /// <summary>
+    /// <c>value.toFixed(2)</c> stored as a <c>numeric</c>: always two decimals (<c>3.00</c>, not <c>3</c>), like the Rust
+    /// <c>format!("{value:.2}")</c>.
+    /// </summary>
+    public static decimal FixedMoney(double value) =>
+        decimal.Parse(value.ToString("F2", System.Globalization.CultureInfo.InvariantCulture), System.Globalization.CultureInfo.InvariantCulture);
 }
