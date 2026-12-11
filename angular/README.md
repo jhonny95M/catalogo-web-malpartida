@@ -63,7 +63,7 @@ For more information on using the Angular CLI, including detailed command refere
 The Express server in `src/server.ts` exposes a REST API under `/api` (replacing the Next.js server actions) backed by the Postgres service in `../docker-compose.yml`.
 
 1. Start Postgres: `docker compose up -d db` (from the repository root).
-2. Provide `DATABASE_URL`, either as an environment variable or in an `angular-app/.env` file (git-ignored), for example:
+2. Provide `DATABASE_URL`, either as an environment variable or in an `angular/.env` file (git-ignored), for example:
    `DATABASE_URL=postgres://catalogo:catalogo@localhost:5432/catalogo`
 3. Run `pnpm start` (dev) or `pnpm build && pnpm serve:ssr:angular-app`.
 
