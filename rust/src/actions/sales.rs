@@ -73,28 +73,27 @@ pub async fn register(input: &Value) -> Result<SaleTicket, ActionError> {
         let items = price_lines(&lines).await?;
 
         let total = round_money(items.iter().map(|item| item.ticket.subtotal).sum());
-        let sale = create!(Sale {
-            customer_name: customer_name.clone(),
-            customer_doc: customer_doc.clone(),
-            payment_method,
-            total: fixed_money(total)?,
-        })
-        .await?;
-
-        for item in &items {
-            create!(SaleItem {
-                sale_id: sale.id,
+        let rows: Vec<NewSaleItem> = items
+            .iter()
+            .map(|item| NewSaleItem {
                 variant_id: item.variant_id,
                 product_name: &item.ticket.product_name,
                 variant_label: &item.ticket.variant_label,
                 unit: &item.ticket.unit,
-                quantity: to_i32(item.ticket.quantity)?,
-                base_units: to_i32(item.base_units)?,
-                unit_price: fixed_money(item.ticket.unit_price)?,
-                subtotal: fixed_money(item.ticket.subtotal)?,
+                quantity: item.ticket.quantity,
+                base_units: item.base_units,
+                unit_price: item.ticket.unit_price,
+                subtotal: item.ticket.subtotal,
             })
-            .await?;
-        }
+            .collect();
+        let sale = insert_sale(
+            customer_name.clone(),
+            customer_doc.clone(),
+            payment_method,
+            total,
+            &rows,
+        )
+        .await?;
 
         Ok(SaleTicket {
             id: sale.id,
@@ -109,6 +108,52 @@ pub async fn register(input: &Value) -> Result<SaleTicket, ActionError> {
     .await;
 
     settle(ticket, "No se pudo registrar la venta. Inténtalo nuevamente.")
+}
+
+/// One line of a sale about to be stored.
+pub(super) struct NewSaleItem<'a> {
+    pub variant_id: i32,
+    pub product_name: &'a str,
+    pub variant_label: &'a str,
+    pub unit: &'a str,
+    pub quantity: i64,
+    pub base_units: i64,
+    pub unit_price: f64,
+    pub subtotal: f64,
+}
+
+/// Stores a sale and its items; callers run it inside their own transaction.
+pub(super) async fn insert_sale(
+    customer_name: Option<String>,
+    customer_doc: Option<String>,
+    payment_method: &str,
+    total: f64,
+    items: &[NewSaleItem<'_>],
+) -> laravel::Result<Sale> {
+    let sale = create!(Sale {
+        customer_name,
+        customer_doc,
+        payment_method,
+        total: fixed_money(total)?,
+    })
+    .await?;
+
+    for item in items {
+        create!(SaleItem {
+            sale_id: sale.id,
+            variant_id: item.variant_id,
+            product_name: item.product_name,
+            variant_label: item.variant_label,
+            unit: item.unit,
+            quantity: to_i32(item.quantity)?,
+            base_units: to_i32(item.base_units)?,
+            unit_price: fixed_money(item.unit_price)?,
+            subtotal: fixed_money(item.subtotal)?,
+        })
+        .await?;
+    }
+
+    Ok(sale)
 }
 
 /// Validates every line and adds up repeated variant and unit pairs, keeping their first position.

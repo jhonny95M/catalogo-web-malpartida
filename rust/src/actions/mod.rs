@@ -1,4 +1,6 @@
+pub mod dashboard;
 pub mod inventory;
+pub mod routes;
 pub mod sales;
 
 use laravel::prelude::*;
