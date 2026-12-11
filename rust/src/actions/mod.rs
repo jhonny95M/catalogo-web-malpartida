@@ -1,3 +1,4 @@
+pub mod active_route;
 pub mod catalog;
 pub mod dashboard;
 pub mod inventory;

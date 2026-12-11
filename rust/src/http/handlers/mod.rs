@@ -1,9 +1,13 @@
 pub mod active_routes;
 pub mod catalog;
 pub mod dashboard;
+pub mod dashboard_page;
+pub mod inventory_page;
+pub mod pos_page;
 pub mod products;
 pub mod quotes;
 pub mod route_closings;
 pub mod routes;
 pub mod sales;
 pub mod stock_entries;
+pub mod street_route_page;
