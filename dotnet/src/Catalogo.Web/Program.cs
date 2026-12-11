@@ -19,6 +19,12 @@ builder.Services.AddInertia(options =>
     options.Vite.ManifestPath = "wwwroot/build/manifest.json";
     options.Ssr.Mode = builder.Configuration.GetValue<bool>("INERTIA_SSR") ? SsrMode.Preferred : SsrMode.Disabled;
     options.Ssr.BundlePath = "bootstrap/ssr/app.js";
+    // Renders in flight per SSR server before falling back to client rendering (Inertia.Net default 8; 0 = no limit,
+    // every page waits for its server render like the Rust app does).
+    if (builder.Configuration.GetValue<int?>("INERTIA_SSR_MAX_ACTIVE") is { } maxActive)
+    {
+        options.Ssr.Concurrency.MaxActive = maxActive;
+    }
 });
 
 var app = builder.Build();
