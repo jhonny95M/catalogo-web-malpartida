@@ -22,6 +22,28 @@ services:
       timeout: 5s
       retries: 10
 
+  # Interfaz gráfica para la base de datos: http://localhost:5050
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: catalogo-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@catalogo.pe
+      PGADMIN_DEFAULT_PASSWORD: admin
+      # Modo escritorio: sin pantalla de login (solo accesible desde esta PC)
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "127.0.0.1:5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./db/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   catalogo-data:
     name: catalogo-data
+  pgadmin-data:
+    name: catalogo-pgadmin-data
