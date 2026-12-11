@@ -17,23 +17,41 @@ pub fn routes(route: &mut Router) {
         route.post("/routes/close", route_closings::store);
     });
 
-    // A write route makes other methods on its path answer 405; the shop API answers
-    // every unknown method/path pair with its JSON 404, like the Node servers.
-    for path in ["/sales", "/stock-entries", "/routes", "/routes/close"] {
-        route.get(path, not_found);
-        route.put(path, not_found);
-        route.patch(path, not_found);
-        route.delete(path, not_found);
+    // Any registered route makes the other methods on its path answer the framework 405;
+    // the shop API answers every unknown method/path pair with its JSON 404, like the Node servers.
+    for (path, used) in [
+        ("/products", &["GET", "POST"][..]),
+        ("/products/{id}", &["PUT"]),
+        ("/dashboard", &["GET"]),
+        ("/routes/active", &["GET"]),
+        ("/sales", &["POST"]),
+        ("/stock-entries", &["POST"]),
+        ("/routes", &["POST"]),
+        ("/routes/close", &["POST"]),
+    ] {
+        not_found_for_other_methods(route, path, used);
     }
-    route.put("/products", not_found);
-    route.patch("/products", not_found);
-    route.delete("/products", not_found);
-    route.get("/products/{id}", not_found);
-    route.post("/products/{id}", not_found);
-    route.patch("/products/{id}", not_found);
-    route.delete("/products/{id}", not_found);
 
     route.fallback(not_found);
+}
+
+fn not_found_for_other_methods(route: &mut Router, path: &'static str, used: &[&str]) {
+    let unused = |method: &str| !used.contains(&method);
+    if unused("GET") {
+        route.get(path, not_found);
+    }
+    if unused("POST") {
+        route.post(path, not_found);
+    }
+    if unused("PUT") {
+        route.put(path, not_found);
+    }
+    if unused("PATCH") {
+        route.patch(path, not_found);
+    }
+    if unused("DELETE") {
+        route.delete(path, not_found);
+    }
 }
 
 async fn not_found() -> Response {

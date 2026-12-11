@@ -156,3 +156,19 @@ async fn wrong_methods_on_api_paths_return_the_json_not_found(app: Application) 
         .assert_not_found()
         .assert_exact_json(not_found);
 }
+
+#[laravel::test]
+async fn wrong_methods_on_read_only_api_paths_return_the_json_not_found(app: Application) {
+    let not_found = json!({ "ok": false, "error": "Recurso no encontrado." });
+    for path in ["/api/dashboard", "/api/routes/active"] {
+        app.post(path)
+            .json(json!({}))
+            .await
+            .assert_not_found()
+            .assert_exact_json(not_found.clone());
+        app.delete(path)
+            .await
+            .assert_not_found()
+            .assert_exact_json(not_found.clone());
+    }
+}
