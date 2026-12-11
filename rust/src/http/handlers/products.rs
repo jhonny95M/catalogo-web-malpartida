@@ -2,9 +2,11 @@ use std::collections::HashMap;
 
 use laravel::prelude::*;
 use serde::Serialize;
+use serde_json::json;
 
+use crate::actions::inventory;
 use crate::models::{Product, Variant};
-use crate::support::json::money;
+use crate::support::json::{body, money};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -73,4 +75,18 @@ pub async fn index() -> laravel::Result<Json<Vec<ProductJson>>> {
         .collect();
 
     Ok(Json(products))
+}
+
+pub async fn store(request: Request) -> Response {
+    match inventory::create(&body(&request)).await {
+        Ok(()) => Json(json!({ "ok": true })).into_response(),
+        Err(error) => error.into_response(),
+    }
+}
+
+pub async fn update(Params(id): Params<String>, request: Request) -> Response {
+    match inventory::update(&id, &body(&request)).await {
+        Ok(()) => Json(json!({ "ok": true })).into_response(),
+        Err(error) => error.into_response(),
+    }
 }
