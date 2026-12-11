@@ -1,34 +1,66 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Inversiones Malpartida — Laravel for Rust + Svelte
 
-## About Laravel
+Third implementation of the shop (catalog, quote cart, POS, street route, inventory and sales
+dashboard), built with [Laravel for Rust](https://laravel.com/rust/docs) 0.3, Inertia v3 and
+Svelte 5. It uses the shared PostgreSQL database and serves the same JSON API and screens as
+`angular/` and `react/`.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## Requirements
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+- Rust 1.100 or newer and Node.js with npm.
+- The shared Postgres running: `docker compose up -d db` from the repository root.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Run
 
-## Learning Laravel
+From this folder:
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+```sh
+npm install
+npm run dev
+```
 
-## Code of Conduct
+`npm run dev` starts the Rust server (http://localhost:8000), the queue worker and Vite. Settings
+come from environment variables or the git-ignored `rust/.env`:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Variable | Value |
+| --- | --- |
+| `DB_CONNECTION` | `postgres` |
+| `DATABASE_URL` | `postgres://catalogo:catalogo@localhost:5432/catalogo` |
+| `APP_ENV` / `APP_URL` | `local` / `http://localhost:8000` (requests from other hosts are rejected with 400) |
 
-## Security Vulnerabilities
+Do not run `laravel migrate` or `migrate:fresh` against `catalogo`: the schema in
+`db/init/01-schema.sql` is shared by every implementation, and `migrate:fresh` drops all tables.
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+## Test
 
-## License
+```sh
+cargo test               # HTTP tests; needs Postgres, uses catalogo_test_N copies
+npm test                 # Domain and store unit tests (vp test)
+npm run types:check      # svelte-check
+npm run check            # format, lint and types
+cargo clippy --all-targets
+```
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Tests build their databases from `db/init/01-schema.sql` through
+`database/migrations/0001_01_01_000000_create_shop_schema.rs`. Override the server with
+`TEST_DATABASE_URL` (default `postgres://catalogo:catalogo@127.0.0.1:5432/catalogo_test`).
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `src/routes/{web,api}.rs` | Page routes and the JSON API (`/api/...`) |
+| `src/http/handlers/` | Request handlers, one module per resource or page |
+| `src/actions/` | Domain operations: sales, inventory, routes, dashboard, catalog and active route queries |
+| `src/models/` | Models over the shared tables |
+| `src/support/` | JSON helpers (`{ok:false,error}`, money, ISO dates), input parsing, date ranges |
+| `resources/js/pages/` | Inertia pages (`Catalog`, `Quote`, `Pos`, `Inventory`, `StreetRoute`, `Dashboard`) |
+| `resources/js/lib/` | Domain logic ported from `angular/src/domain`, cart store, API client, icons |
+| `resources/js/components/` | Shared and per-page Svelte components |
+
+## Differences from the other implementations
+
+- Whole numbers in JSON are written as `30.0` instead of `30` (same value once parsed).
+- The request body limit is 2 MB instead of 100 kB.
+- Sales and route dispatch lock only the `variants` rows.
+- Page data (products, active route, dashboard) arrives as Inertia props instead of client fetches.
