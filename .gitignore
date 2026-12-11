@@ -16,3 +16,6 @@ node_modules
 .DS_Store
 # Backups de la base de datos
 backups/
+
+# Leftover folder from before the repo reorganization (only node_modules and the Angular cache)
+/angular-app/
