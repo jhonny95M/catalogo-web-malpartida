@@ -26,6 +26,9 @@ export default defineConfig({
         svelte(),
         tailwindcss(),
     ]),
+    test: {
+        include: ['resources/js/**/*.test.ts'],
+    },
     server: {
         host: 'localhost',
         // The app writes to storage/ and Cargo to target/: neither is a change to the frontend.

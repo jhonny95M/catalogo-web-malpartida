@@ -2,6 +2,7 @@
     import { Link, page } from '@inertiajs/svelte';
     import BrandMark from './BrandMark.svelte';
     import NavIcon from './NavIcon.svelte';
+    import { cart } from '@/lib/cart.svelte';
     import { NAV_GROUPS, NAV_LINKS, isActive } from '@/lib/nav';
 </script>
 
@@ -30,6 +31,14 @@
                     >
                         <NavIcon name={link.icon} class="size-5" />
                         {link.label}
+                        {#if link.href === '/carrito' && cart.count > 0}
+                            <span
+                                data-testid="cart-count"
+                                class="absolute top-1.5 right-2 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-foreground"
+                            >
+                                {cart.count}
+                            </span>
+                        {/if}
                     </Link>
                 {/each}
             </div>
@@ -55,6 +64,14 @@
                 <NavIcon name={link.icon} class="size-5" />
             </span>
             {link.label}
+            {#if link.href === '/carrito' && cart.count > 0}
+                <span
+                    data-testid="cart-count"
+                    class="absolute top-1 left-1/2 ml-2 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-foreground"
+                >
+                    {cart.count}
+                </span>
+            {/if}
         </Link>
     {/each}
 </nav>
