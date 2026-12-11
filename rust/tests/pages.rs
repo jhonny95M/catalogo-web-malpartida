@@ -4,10 +4,7 @@ use laravel::testing::prelude::*;
 async fn the_catalog_page_renders_with_its_title(app: Application) {
     let response = app.get("/").await;
 
-    response
-        .assert_ok()
-        .assert_inertia()
-        .component("Catalog/Index");
+    response.assert_ok().assert_inertia().component("Catalog/Index");
     response
         .assert_head()
         .title("Inversiones Malpartida — Mercería, Librería y Licores en San Martín de Pangoa");
