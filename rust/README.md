@@ -30,6 +30,19 @@ come from environment variables or the git-ignored `rust/.env`:
 | `SESSION_DRIVER` | `cookie` (the shared schema has no `sessions` table; the database driver fails with 500) |
 | `CACHE_STORE` / `QUEUE_CONNECTION` | `memory` / `sync` (no `cache` or `jobs` tables either) |
 
+### Production with server-side rendering
+
+```sh
+npm run build:ssr                 # client assets + SSR bundle (bootstrap/ssr/app.js)
+cargo build --release
+node bootstrap/ssr/app.js         # SSR server on port 13714
+INERTIA_SSR=true APP_ENV=production ./target/release/rust serve
+```
+
+Start the SSR server before the binary: outside debug mode Laravel checks for the bundle only at
+startup. If the SSR server is down, pages fall back to client-side rendering. Delete
+`public/hot` if a dev server was force-stopped, or the pages keep pointing at Vite.
+
 Do not run `laravel migrate` or `migrate:fresh` against `catalogo`: the schema in
 `db/init/01-schema.sql` is shared by every implementation, and `migrate:fresh` drops all tables.
 
