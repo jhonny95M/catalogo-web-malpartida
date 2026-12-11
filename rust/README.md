@@ -27,6 +27,8 @@ come from environment variables or the git-ignored `rust/.env`:
 | `DB_CONNECTION` | `postgres` |
 | `DATABASE_URL` | `postgres://catalogo:catalogo@localhost:5432/catalogo` |
 | `APP_ENV` / `APP_URL` | `local` / `http://localhost:8000` (requests from other hosts are rejected with 400) |
+| `SESSION_DRIVER` | `cookie` (the shared schema has no `sessions` table; the database driver fails with 500) |
+| `CACHE_STORE` / `QUEUE_CONNECTION` | `memory` / `sync` (no `cache` or `jobs` tables either) |
 
 Do not run `laravel migrate` or `migrate:fresh` against `catalogo`: the schema in
 `db/init/01-schema.sql` is shared by every implementation, and `migrate:fresh` drops all tables.
