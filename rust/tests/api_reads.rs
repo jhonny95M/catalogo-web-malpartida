@@ -131,3 +131,28 @@ async fn unknown_api_resources_return_a_json_not_found(app: Application) {
         .assert_not_found()
         .assert_exact_json(json!({ "ok": false, "error": "Recurso no encontrado." }));
 }
+
+#[laravel::test]
+async fn wrong_methods_on_api_paths_return_the_json_not_found(app: Application) {
+    let not_found = json!({ "ok": false, "error": "Recurso no encontrado." });
+    for path in [
+        "/api/sales",
+        "/api/stock-entries",
+        "/api/products/1",
+        "/api/routes",
+        "/api/routes/close",
+    ] {
+        app.get(path)
+            .await
+            .assert_not_found()
+            .assert_exact_json(not_found.clone());
+    }
+    app.delete("/api/products/1")
+        .await
+        .assert_not_found()
+        .assert_exact_json(not_found.clone());
+    app.patch("/api/products/1")
+        .await
+        .assert_not_found()
+        .assert_exact_json(not_found);
+}
