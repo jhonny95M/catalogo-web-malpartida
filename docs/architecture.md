@@ -12,6 +12,7 @@ shares the same PostgreSQL database.
 | `angular/` | Angular 22 SSR + Express implementation, with its own `package.json`, lockfile and `node_modules` |
 | `rust/` | Laravel for Rust + Inertia v3 + Svelte 5 implementation, with its own `Cargo.toml`, `package.json` and lockfiles |
 | `dotnet/` | ASP.NET Core 11 + Inertia.Net + Svelte 5 implementation (frontend copied from `rust/`), with its own solution, `package.json` and lockfile |
+| `go/` | Go net/http + gonertia + Svelte 5 implementation (frontend copied from `rust/`), with its own `go.mod`, `package.json` and lockfile |
 | `db/init/` | Shared schema and seed, run once by the Postgres container |
 | `scripts/` | Database backup and restore (PowerShell) |
 | `docs/` | Project documentation |
