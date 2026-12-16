@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="description" content="Catálogo, cotizador, POS e inventario para un bazar de mercería, librería y licores en la selva peruana. Pide por WhatsApp.">
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121a16">
+        <link rel="icon" href="/icon-light-32x32.png" media="(prefers-color-scheme: light)">
+        <link rel="icon" href="/icon-dark-32x32.png" media="(prefers-color-scheme: dark)">
+        <link rel="icon" href="/icon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-icon.png">
+        <script>
+            // Apply the stored theme (or the system one) before first paint to avoid a flash.
+            (function () {
+                var root = document.documentElement;
+                var media = window.matchMedia('(prefers-color-scheme: dark)');
+                function stored() {
+                    try { return localStorage.getItem('theme'); } catch (e) { return null; }
+                }
+                function apply() {
+                    var theme = stored();
+                    var dark = theme === 'dark' || ((theme === null || theme === 'system') && media.matches);
+                    root.classList.toggle('dark', dark);
+                    root.style.colorScheme = dark ? 'dark' : 'light';
+                }
+                apply();
+                media.addEventListener('change', function () {
+                    var theme = stored();
+                    if (theme === null || theme === 'system') apply();
+                });
+            })();
+        </script>
+
+        {{ .vite }}
+        {{ if .inertiaHead }}{{ .inertiaHead }}{{ else }}{{ .head }}{{ end }}
+    </head>
+    <body class="antialiased">
+        {{ .inertia }}
+    </body>
+</html>

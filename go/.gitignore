@@ -1,0 +1,6 @@
+node_modules/
+bootstrap/ssr/
+public/build/
+public/hot
+/catalogo
+/catalogo.exe

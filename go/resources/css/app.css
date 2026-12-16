@@ -1,0 +1,127 @@
+/* Global theme shared with the Next.js and Angular implementations. */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+
+@source '../js';
+
+@source not '../../src';
+@source not '../../storage';
+@source not '../../target';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+    --color-sale: var(--sale);
+    --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-brand-ink: var(--brand-ink);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-whatsapp: var(--whatsapp);
+    --color-yape: var(--yape);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    color-scheme: light;
+    /* Self-hosted variable fonts (@fontsource-variable). */
+    --font-inter: 'Inter Variable';
+    --font-fraunces: 'Fraunces Variable';
+    --background: oklch(0.955 0.012 140);
+    --foreground: oklch(0.22 0.025 155);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.22 0.025 155);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.22 0.025 155);
+    --primary: oklch(0.42 0.1 155);
+    --primary-foreground: oklch(0.99 0.005 140);
+    --secondary: oklch(0.96 0.012 140);
+    --secondary-foreground: oklch(0.3 0.03 155);
+    --muted: oklch(0.92 0.01 140);
+    --muted-foreground: oklch(0.48 0.02 155);
+    --accent: oklch(0.6 0.17 40);
+    --accent-foreground: oklch(0.99 0.005 85);
+    --sale: oklch(0.55 0.2 27);
+    --brand: oklch(0.68 0.21 42);
+    --brand-foreground: oklch(0.99 0.01 85);
+    --brand-ink: oklch(0.58 0.2 40);
+    --destructive: oklch(0.577 0.245 27.325);
+    --success: oklch(0.5 0.13 150);
+    --warning: oklch(0.82 0.16 85);
+    --warning-foreground: oklch(0.3 0.06 70);
+    --whatsapp: oklch(0.47 0.12 155);
+    --yape: oklch(0.5 0.19 305);
+    --border: oklch(0.9 0.015 80);
+    --input: oklch(0.88 0.015 80);
+    --ring: oklch(0.36 0.06 160);
+    --radius: 0.75rem;
+}
+
+.dark {
+    color-scheme: dark;
+    --background: oklch(0.17 0.015 160);
+    --foreground: oklch(0.95 0.01 140);
+    --card: oklch(0.21 0.018 160);
+    --card-foreground: oklch(0.95 0.01 140);
+    --popover: oklch(0.21 0.018 160);
+    --popover-foreground: oklch(0.95 0.01 140);
+    --primary: oklch(0.7 0.13 155);
+    --primary-foreground: oklch(0.17 0.02 160);
+    --secondary: oklch(0.25 0.02 160);
+    --secondary-foreground: oklch(0.92 0.01 140);
+    --muted: oklch(0.26 0.018 160);
+    --muted-foreground: oklch(0.72 0.02 150);
+    --accent: oklch(0.72 0.15 45);
+    --accent-foreground: oklch(0.17 0.02 50);
+    --sale: oklch(0.68 0.19 27);
+    --brand: oklch(0.74 0.19 48);
+    --brand-foreground: oklch(0.18 0.03 45);
+    --brand-ink: oklch(0.78 0.17 52);
+    --destructive: oklch(0.68 0.2 25);
+    --success: oklch(0.74 0.15 150);
+    --warning: oklch(0.82 0.15 85);
+    --warning-foreground: oklch(0.25 0.05 70);
+    --whatsapp: oklch(0.62 0.14 155);
+    --yape: oklch(0.7 0.15 305);
+    --border: oklch(0.3 0.018 160);
+    --input: oklch(0.34 0.02 160);
+    --ring: oklch(0.7 0.13 155);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        @apply bg-background font-sans text-foreground;
+    }
+}
